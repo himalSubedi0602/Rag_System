@@ -1,0 +1,6 @@
+,n,correct,correct_lo,correct_hi,correct_n,declined,declined_lo,declined_hi,declined_n,cit_format,cit_format_lo,cit_format_hi,cit_format_n,cit_supported,cit_supported_lo,cit_supported_hi,cit_supported_n,stale_answer,stale_answer_lo,stale_answer_hi,stale_answer_n
+overall,126.0,0.6905,0.6032,0.776,126.0,0.1667,0.1027,0.2408,126.0,1.0,1.0,1.0,105.0,0.8605,0.7619,0.9383,86.0,0.0,0.0,0.0,18.0
+non_outdated,101.0,0.6832,0.5872,0.77,101.0,0.1683,0.0968,0.2473,101.0,1.0,1.0,1.0,84.0,0.8824,0.7885,0.9578,68.0,,,,0.0
+outdated_version,25.0,0.72,0.5417,0.8846,25.0,0.16,0.0385,0.32,25.0,1.0,1.0,1.0,21.0,0.7778,0.5294,1.0,18.0,0.0,0.0,0.0,18.0
+history,10.0,0.7,0.4,1.0,10.0,0.2,0.0,0.5,10.0,1.0,1.0,1.0,8.0,0.8571,0.5714,1.0,7.0,,,,0.0
+no_answer,22.0,0.9091,0.7727,1.0,22.0,0.9091,0.7727,1.0,22.0,,,,0.0,,,,0.0,,,,0.0

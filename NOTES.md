@@ -887,3 +887,93 @@ Nothing is tuned on it, and it's reported descriptively with intervals.
   `num_predict`), far above the 1-3 sentence answers the prompt asks for (answers so far took 3-7 s); and each
   answer is appended to `generations.jsonl` as it is made, so a rerun resumes (`--fresh` starts over). No
   result had been computed, so nothing was tuned on these answers.
+
+### Deviation (2026-11-28): decline setting selected despite guardrail failure
+
+Pre-registered rule: choose the decline setting with the best balanced accuracy, subject to wrong declines on
+answerable questions ≤ 10%. The pre-registration did not specify what to do if no setting passes.
+
+What happened: no setting passed. The LLM alone ("no threshold") declined 16.8% (23/137) of answerable tune
+questions; every threshold only added declines (19.0%, 20.4%, 24.1%) and added no correct no_answer declines
+(0.909 in all rows).
+
+Decision: select "no threshold" (decline_threshold: null), the setting with the best balanced accuracy
+(0.871 [0.794, 0.932]) and the fewest wrong declines. Prompt v2 was not run: it could only target the 4 declines
+where the gold chunk was in the top 5; the remaining 19 (13.9% of answerable) were retrieval misses, so the
+guardrail was unreachable with the frozen Phase 7 retrieval.
+
+Reported, not used for selection: of the 23 wrong declines, 19 had no gold chunk in the top 5 (the model declined
+faithfully) and 4 had the gold chunk available (pp-08, pp-20, pp-22, md-19; three are negative-answer questions).
+The guardrail failure is a limitation of the system, recorded here before the final test run.
+
+### Phase 8 results (2026-11-28; tune run `gen_llama`, then the single test run `gen_final`)
+
+**System:** final Phase 7 retrieval (`hybrid_v9w10`) → `llama3.1:8b`, prompt v1, 5 chunks, no decline threshold
+(LLM decides alone; see the deviation above). Judge `qwen2.5:7b`. No fallback model and no prompt v2 were run.
+Both runs on a Colab T4 (`device: auto`); 4.2-4.4 s per answer on average.
+
+| Metric | Tune (159 q; `overall` n = 126) | Test, run once (39 q; `overall` n = 33) |
+|---|---|---|
+| **Answer accuracy, `overall` (main)** | **0.690 [0.60, 0.78]** | **0.667 [0.50, 0.81]** |
+| non_outdated / outdated_version | 0.683 / 0.720 | 0.579 / 0.786 |
+| History accuracy | 0.700 (n = 10) | 0.500 (n = 2) |
+| Stale answers (outdated_version) | 0 of 18 | 0 of 7 |
+| Citation format / support | 1.000 / 0.860 [0.76, 0.94] | 1.000 / 0.864 [0.73, 1.00] |
+| no_answer declined | 0.909 (20 of 22) | 1.000 (3 of 3) |
+| Answerable wrongly declined | 0.168 (23 of 137) | 0.167 (6 of 36) |
+| Decline balanced accuracy | 0.871 [0.79, 0.93] | 0.917 |
+| Judge vs code (numeric answers) | 0.818 (n = 77; 5 judge-yes/code-no, 9 judge-no/code-yes) | 0.850 (n = 20; 3 / 0) |
+
+- **Fallback trigger (pre-registered):** citation format 1.000 (trigger < 0.90), support 0.861 (trigger < 0.70):
+  not fired, llama3.1:8b stays.
+- **Test matches tune.** Accuracy and the wrong-decline rate are within 0.03 of tune, with overlapping
+  intervals. Test is reported descriptively; nothing was tuned on it. The decline table in `gen_final/summary.md`
+  recomputes thresholds from test scores and prints "selected: none": that line is descriptive only, the
+  setting was fixed beforehand by the deviation.
+- **Failure report** (one label per wrong answer, first rule wins):
+
+  | label | tune | test |
+  |---|---|---|
+  | wrong_decline | 23 | 6 |
+  | retrieval_miss | 14 | 5 |
+  | ignored_context | 4 | 2 |
+  | hallucination | 2 | 0 |
+  | answered_no_answer | 2 | 0 |
+  | stale_fact | 0 | 0 |
+  | **wrong answers** | **45 of 159** | **13 of 39** |
+
+  Most wrong declines are retrieval misses in disguise: on tune 19 of 23 had no gold chunk in the top 5 (the
+  `wrong_decline` rule fires before `retrieval_miss`); on test 4 of 6 (lk-08, ov-18, ov-19, hi-01). Declines with
+  the gold chunk available: tune pp-08, pp-20, pp-22 (negative-answer questions) and md-19; test md-01, md-09
+  (multi-doc). Counting both labels, no gold chunk in the top 5 explains 33 of 45 wrong answers on tune and
+  9 of 13 on test: retrieval, not generation, is the main limit.
+- **Limitation 9 (gold rank):** accuracy when the LLM answered with the gold chunk at rank 1 vs rank 2-5: tune
+  0.962 (n = 52) vs 0.912 (n = 34); test 0.917 (n = 12) vs 1.000 (n = 10). No sign that ranks 3-5 are used
+  worse; the Phase 7 MRR gain does not translate into an answer-accuracy gain at this sample size.
+- **Judge:** disagreements with the code check go both ways. Spot check pp-09 (test, Lancaster sickness
+  absence): the policy says "For those employees who do not have a regular start time, they must contact their
+  line manager as soon as possible following 9am" (section 5.1). The answer's "by 09:30am" comes from the South
+  Oxfordshire policy (retrieved chunk 5) but cites [1]; the gold chunks were not retrieved. Code check: wrong
+  ('9' is not in {'09', '30'}); the judge said correct. So it is one of the 3 judge-yes/code-no cases, and the
+  final label (retrieval_miss) is right.
+- **Hand audit (pre-registered, 30 tune decisions in `gen_llama/judge_audit.md`):** **27 agree, 3 disagree
+  (90%).** Disagreements: ov-38 (judge CORRECT, but the answer says Manager *or* Finance where the policy needs
+  Manager *and* Finance), pp-05 and ex-08 (judge INCORRECT, but the answers are right). So the judge errs in both
+  directions: 1 false positive and 2 false negatives in 30, consistent with the 82% judge-code agreement.
+- **Colab data note:** the Drive copy of `data/` was rebuilt with only the collection Phase 8 uses
+  (`fixed-500-50__bge-small__noprefix`, 2,468 chunks, embeddings and fingerprint copied unchanged; same top-5 for a
+  test query as the full index). Retrieval was not rebuilt.
+
+**Phase 8 limitations:**
+- **Wrong-decline guardrail failed** (16.8% tune, 16.7% test vs ≤ 10%); recorded as a deviation. With R@5 ≈ 0.69,
+  about 14% of answerable questions arrive without the answer in context, so the guardrail was unreachable.
+- **LLM judge.** qwen2.5:7b agrees with the code check on 82-85% of numeric answers, with errors in both
+  directions; 37 tune and 10 test verdicts rest on the judge alone.
+- **Looping answers.** pp-33 (tune) repeated the same three sentences until the 512-token cap. It was graded
+  correct, but the cap only bounds the damage; the prompt doesn't prevent it.
+- **Citations are checked for format and support, not attribution.** pp-09 cites [1] for a sentence from
+  excerpt [5]; support is only measured when a gold chunk is in the top 5.
+- **Number matching doesn't normalise leading zeros** ('09' ≠ '9'). It gave the right verdict on pp-09 but could
+  mark a correct "09:00" answer wrong.
+- **Small test numbers:** 3 no_answer and 2 history questions on test, so those rows are anecdotal.
+- **Environment:** Colab T4 with GPU embeddings, not the planned CPU setup (recorded deviation, 2026-11-25).

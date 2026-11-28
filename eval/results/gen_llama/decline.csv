@@ -1,0 +1,5 @@
+setting,threshold,no_answer_declined,answerable_wrong_decline,balanced_accuracy,overall_accuracy,ba_lo,ba_hi,selected
+no threshold (LLM decides),,0.9091,0.1679,0.8706,0.6905,0.7938,0.9324,False
+p2.5 of answerable top-1 scores,-4.9212,0.9091,0.1898,0.8597,0.6667,0.7814,0.9207,False
+p5 of answerable top-1 scores,-1.6916,0.9091,0.2044,0.8524,0.6508,0.7723,0.9143,False
+p10 of answerable top-1 scores,-1.1725,0.9091,0.2409,0.8341,0.627,0.7572,0.8969,False
