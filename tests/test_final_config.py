@@ -5,7 +5,8 @@ import pytest
 import yaml
 
 from src.config import load_config, resolve_path
-from src.final_config import app_text, final_config_text, selected_setting, set_generation_keys
+from src.final_config import (NO_THRESHOLD, app_text, deviation_heading, final_config_text, override_setting,
+                               selected_setting, set_generation_keys)
 
 
 def tune_folder(tmp_path, selected_row, threshold):
@@ -67,3 +68,35 @@ def test_set_generation_keys_keeps_comments():
     text = "run_name: x\ngeneration:\n  model: a   # the generator\n  decline_threshold: null\nother: 1\n"
     out = set_generation_keys(text, {"model": "b", "decline_threshold": None, "prompt_version": 1})
     assert "  model: b   # the generator\n" in out and "  prompt_version: 1\nother: 1\n" in out
+
+
+NOTES_WITH_DEVIATION = ("## Phase 8\n\n### Deviation (2026-11-28): decline setting selected despite guardrail failure\n\n"
+                        "Pre-registered rule: ...\n")
+
+
+def test_deviation_heading_found_only_for_its_date():
+    assert deviation_heading(NOTES_WITH_DEVIATION, "2026-11-28").startswith("Deviation (2026-11-28): decline setting")
+    assert deviation_heading(NOTES_WITH_DEVIATION, "2026-11-29") is None
+    assert deviation_heading("Deviation (2026-11-28): decline setting, not a heading", "2026-11-28") is None
+
+
+def test_override_needs_no_selection_and_written_deviation(tmp_path):
+    setting, t, basis = override_setting(tune_folder(tmp_path, None, 4.95), NOTES_WITH_DEVIATION, "2026-11-28")
+    assert setting == NO_THRESHOLD and t is None and "recorded deviation" in basis and "2026-11-28" in basis
+    with pytest.raises(ValueError, match="write the deviation first"):
+        override_setting(tune_folder(tmp_path, None, 4.95), "## Phase 8\nno deviation here\n", "2026-11-28")
+    with pytest.raises(ValueError, match="no override is needed"):
+        override_setting(tune_folder(tmp_path, 0, 4.95), NOTES_WITH_DEVIATION, "2026-11-28")
+
+
+def test_override_final_and_app_configs(tmp_path):
+    reference = yaml.safe_load(open(resolve_path("configs/gen_llama.yaml")))
+    basis = "selected as a recorded deviation (NOTES.md: Deviation (2026-11-28): decline setting ...)"
+    text = final_config_text(reference, "gen_llama", NO_THRESHOLD, None, basis)
+    path = tmp_path / "gen_final.yaml"
+    path.write_text(text)
+    cfg = load_config(path)
+    assert cfg["generation"]["decline_threshold"] is None and cfg["eval"]["split"] == "test"
+    assert "recorded deviation" in text and "pre-registered run-10 rule" not in text
+    new = app_text(resolve_path("configs/app.yaml").read_text(), cfg["generation"], NO_THRESHOLD, "gen_llama", basis)
+    assert "recorded deviation" in new and "stays null" not in new
