@@ -1,5 +1,5 @@
 # Phase 9 app: the final Phase 7 retrieval (hybrid RRF k=60 + date-aware w=0.1) and the Phase 8 generator.
-# decline_threshold stays null (the LLM decides alone) until Phase 8 selects one on tune; then set it here.
+# decline_threshold: selected as a recorded deviation (NOTES.md: Deviation (2026-11-28): decline setting selected despite guardrail failure) (no threshold (LLM decides); run gen_llama).
 run_name: app
 device: cpu              # 8 GB Mac: Ollama holds the shared GPU memory
 embedding:
@@ -12,3 +12,4 @@ retrieval:
 generation:
   model: llama3.1:8b
   decline_threshold: null
+  prompt_version: 1
