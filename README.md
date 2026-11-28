@@ -72,11 +72,46 @@ History questions ask for the previous rule, so a strategy that hides old docume
 
 ### Generation (Phase 8)
 
-_TODO (Phase 8): answer accuracy, stale answers, citations, decline threshold (run 10)._
+Final retrieval → `llama3.1:8b` (Ollama, temperature 0), prompt v1, top 5 chunks, judge `qwen2.5:7b`.
+No decline threshold: the LLM decides alone (recorded deviation, see below).
+
+| Metric | Tune (`overall` n = 126) | Test, run once (`overall` n = 33) |
+|---|---|---|
+| **Answer accuracy (main)** | **0.690 [0.60, 0.78]** | **0.667 [0.50, 0.81]** |
+| Stale answers (outdated_version) | 0 of 18 | 0 of 7 |
+| Citation format / support | 1.00 / 0.86 | 1.00 / 0.86 |
+| no_answer questions declined | 0.91 (n = 22) | 1.00 (n = 3) |
+| Answerable questions wrongly declined | 0.168 | 0.167 |
+| Judge vs code agreement (numeric) | 0.82 (n = 77) | 0.85 (n = 20) |
+
+- **Citation-following is good,** so the pre-registered fallback model (`qwen2.5:7b`) was not needed.
+- **Decline threshold (run 10): deviation.** No candidate setting met the pre-registered guardrail (wrong
+  declines ≤ 10%). The LLM alone already declined 16.8% of answerable tune questions, and each cross-encoder
+  threshold only added declines. "No threshold" was selected as a recorded deviation (best balanced accuracy,
+  0.871), written down before the test run. Details are in [NOTES.md](NOTES.md).
+- **Test matches tune** within 0.03 on accuracy and wrong declines. Hand audit of 30 judge verdicts
+  (tune): 27 agree, 3 disagree (1 false positive, 2 false negatives).
 
 ## Failure analysis
 
-_TODO (Phase 8): counts per failure category with examples._
+One label per wrong answer (Phase 8, first matching rule wins):
+
+| Label | Meaning | Tune | Test |
+|---|---|---|---|
+| wrong_decline | declined an answerable question | 23 | 6 |
+| retrieval_miss | no gold chunk in the top 5 | 14 | 5 |
+| ignored_context | gold chunk in the top 5, answer still wrong | 4 | 2 |
+| hallucination | no usable citation, or cites no gold chunk | 2 | 0 |
+| answered_no_answer | answered when it should have declined | 2 | 0 |
+| stale_fact | stated the old value | 0 | 0 |
+| **Total wrong** | | **45 of 159** | **13 of 39** |
+
+**Retrieval is the main limit.** 19 of the 23 tune wrong declines (4 of 6 on test) had no gold chunk in the
+top 5, so the model declined faithfully. Together with the retrieval misses, a missing gold chunk explains 33 of
+45 wrong answers on tune and 9 of 13 on test. Of the declines where the answer *was* in context, three are
+negative-answer questions ("Will GitLab top up my retirement savings in Singapore?" → expected "No"), where
+the model says it can't find the answer instead of answering no. Accuracy barely depends on where the gold chunk
+sits: 0.96 at rank 1 vs 0.91 at ranks 2-5 (tune).
 
 ## Limitations
 
@@ -94,7 +129,17 @@ Retrieval (Phase 7; the full list is in [NOTES.md](NOTES.md)):
 - **Minor:** the cross-encoder doesn't read ~1.5% of chunk text (512-token limit); 9 step-2 comparisons were
   made without a multiplicity correction (the selected effects are large and replicated).
 
-_TODO (Phase 8): generation limitations (LLM judge, Colab environment, small no_answer n on test)._
+Generation (Phase 8):
+
+- **Wrong-decline guardrail failed** (≈ 17% vs ≤ 10%) and was handled by a recorded deviation; the guardrail was
+  unreachable with R@5 ≈ 0.69.
+- **LLM judge.** Non-numeric answers (37 of 114 answered tune questions) are graded by `qwen2.5:7b` alone, which agrees with the code
+  check on 82-85% of numeric answers, with errors in both directions.
+- **Looping answers.** One tune answer (pp-33) repeated itself until the 512-token cap.
+- **Citations are checked for format and support, not attribution:** an answer can cite [1] for a sentence
+  from [5].
+- **Small test numbers:** 3 no_answer and 2 history questions on test.
+- **Environment:** runs on a Colab T4 with GPU embeddings rather than the planned CPU setup (recorded deviation).
 
 ## How it works
 
