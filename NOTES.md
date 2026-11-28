@@ -887,3 +887,21 @@ Nothing is tuned on it, and it's reported descriptively with intervals.
   `num_predict`), far above the 1-3 sentence answers the prompt asks for (answers so far took 3-7 s); and each
   answer is appended to `generations.jsonl` as it is made, so a rerun resumes (`--fresh` starts over). No
   result had been computed, so nothing was tuned on these answers.
+
+### Deviation (2026-11-28): decline setting selected despite guardrail failure
+
+Pre-registered rule: choose the decline setting with the best balanced accuracy, subject to wrong declines on
+answerable questions ≤ 10%. The pre-registration did not specify what to do if no setting passes.
+
+What happened: no setting passed. The LLM alone ("no threshold") declined 16.8% (23/137) of answerable tune
+questions; every threshold only added declines (19.0%, 20.4%, 24.1%) and added no correct no_answer declines
+(0.909 in all rows).
+
+Decision: select "no threshold" (decline_threshold: null), the setting with the best balanced accuracy
+(0.871 [0.794, 0.932]) and the fewest wrong declines. Prompt v2 was not run: it could only target the 4 declines
+where the gold chunk was in the top 5; the remaining 19 (13.9% of answerable) were retrieval misses, so the
+guardrail was unreachable with the frozen Phase 7 retrieval.
+
+Reported, not used for selection: of the 23 wrong declines, 19 had no gold chunk in the top 5 (the model declined
+faithfully) and 4 had the gold chunk available (pp-08, pp-20, pp-22, md-19; three are negative-answer questions).
+The guardrail failure is a limitation of the system, recorded here before the final test run.
