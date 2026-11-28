@@ -1,0 +1,280 @@
+id,question_type,declined,declined_by,partial_decline,answer,gold_rank,cit_format,cit_supported,judge_correct,correct,method,failure,decline_score,cluster,latency_s,stale_answer
+lk-01,lookup,False,,False,"According to [1], internet while traveling is reimbursable for up to $50 USD (or local equivalent currency) per day.",1.0,True,True,True,True,code,,3.357715129852295,c083,4.02,
+lk-02,lookup,False,,False,"According to the current version of the Global Travel and Expense Policy, there is no monthly limit for reimbursing a co-working space at GitLab. However, if more than 5 days are booked in the month, then Manager and Finance approval is required and needs to be obtained prior to submission of expenses. [1]
+
+However, I found another excerpt that states: ""If more than 5 days are booked in the month, then Manager and Finance approval (via submitting a request under the `Expenses -> General Expenses` page of Compass) is required and needs to be obtained prior to submission of expenses."" [1]
+
+But I also found another excerpt that states: ""If more than 5 days are booked in the month, then Manager approval (via submitting a request under the `Expenses -> General Expenses` page of Compass) is required and needs to be obtained prior to submission of expenses."" [3]
+
+Since the current version is [1], I will use the information from [1].",,True,,False,False,code,retrieval_miss,4.505117893218994,c088,5.8,
+lk-06,lookup,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,2.109328508377075,c080,0.65,
+lk-07,lookup,False,,False,"User access reviews for SOX in-scope applications are performed Quarterly. [1]
+
+This is in accordance with the Access Review Cadence, which states that SOX In-Scope Applications have a Review Frequency of Quarterly. [1]
+
+Additionally, the Access Review Procedure states that the IT Compliance Team is responsible for executing Full Entitlement Reviews, Privileged Access, and Terminated User Reviews for SOX in-scope systems. [2]
+
+This implies that user access reviews for SOX in-scope applications are performed on a regular basis, specifically Quarterly.",1.0,True,True,True,True,judge,,5.121971130371094,c079,3.35,
+lk-09,lookup,False,,False,"To be eligible for FMLA leave at GitLab in the US, team members must have 12 months of continuous service and 1250 hours worked in the year immediately before the start of their leave [1][3]. Working hours are calculated as actual hours worked and do not include PTO or vacation time [1][3].",,True,,True,False,code,retrieval_miss,4.397787094116211,c068,2.26,
+lk-11,lookup,False,,False,"According to excerpt [1], average working hours are calculated over a 'reference' period, which is usually 17 weeks. [1]
+
+This is the current version of the policy, so it is the answer to this question.",1.0,True,True,True,True,code,,2.6709017753601074,c016,3.92,
+lk-12,lookup,False,,False,"According to excerpt [1], the first 7 calendar days (pro-rated for part time employees) of sickness absence can be self-certified [1].",3.0,True,False,True,True,code,,2.3737106323242188,c112,3.66,
+lk-13,lookup,False,,False,"According to the Middlesex University Annual Leave Policy [1], Grade 1 to 9 Professional Service staff are entitled to 30 days per annum of annual leave. [1]",1.0,True,True,True,True,code,,0.8611894249916077,c112,3.83,
+lk-14,lookup,False,,False,"According to [5], Brunel University London pays 45p per mile for the first 10,000 business miles in a tax year. [5]",5.0,True,True,True,True,code,,-0.4729424715042114,c083,4.02,
+lk-15,lookup,False,,False,"According to excerpt [1], the Council will report a breach of HR-related personal data that poses a risk to the rights and freedoms of individuals to the Information Commissioner within 72 hours of discovery. [1]6.6.",2.0,True,False,True,True,code,,2.679771900177002,c037,4.55,
+lk-16,lookup,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,2.5948104858398438,c036,3.2,
+lk-17,lookup,False,,False,"According to excerpt [1], full-time staff, who have activities that can effectively be carried out remotely, may seek agreement with their manager to work remotely for up to two days per week (pro-rata for part-time staff). [1]
+
+Note: This is a current policy, so it is the most up-to-date information available.",1.0,True,True,True,True,judge,,3.001488447189331,c017,4.9,
+lk-18,lookup,False,,False,Staff are expected to take all annual leave within 12 months of the date on which the entitlement fell due. [1],1.0,True,True,True,True,code,,6.576850891113281,c112,3.61,
+lk-19,lookup,False,,False,"According to excerpt [1], the daily limit for fuel when using a rental car on business travel is $300. [1]",1.0,True,True,True,True,code,,0.11500737071037292,c018,3.64,
+pp-01,paraphrase,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,1.6604444980621338,c088,2.81,
+pp-02,paraphrase,False,,False,"According to [4], if you expense a co-working space for a full month, then internet for home cannot be expensed. However, if you expense co-work for a few days in a month, then home internet can be expensed in full.",2.0,True,False,True,True,judge,,-10.052921295166016,c089,4.15,
+pp-03,paraphrase,False,,False,"According to the Support Team Member Time Off policy, if your absence is three or more business days, you should try to contribute more to first responses and other people's tickets, and follow the OOO Ticket Management process to arrange for others to take care of your tickets in your absence. [1]
+
+However, if you're planning to take off for a Family and Friends Day, you are free to take off a total of 4 days at your convenience, to celebrate and record as Family and Friends day. Please follow the same guidelines as you would in Choosing and Recording Time Off. [2]
+
+It's also worth noting that during the holiday season, each Support region takes additional steps to coordinate time off so that they will maintain sufficient staffing levels to meet customer needs. [2]
+
+If you're an employee of GitLab PTY Ltd in Australia, you must take time off in lieu within two weeks of completing your on-call shift. [3][4]",,True,,False,False,code,retrieval_miss,-1.0651748180389404,c090,8.48,
+pp-04,paraphrase,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,-0.7125542163848877,c091,2.5,
+pp-05,paraphrase,False,,False,"According to [2], new hires have undergone New Hire security orientation training as part of their onboarding, and therefore will not be required to take the annual security awareness training until the following year.",,True,,False,False,judge,retrieval_miss,2.94932222366333,c092,3.63,
+pp-06,paraphrase,False,,False,"If you receive a potential phishing email or text from GitLab's CEO, contact Security to review, and confirm via the #ceo Slack channel. If the email is determined to be fake, follow the instructions for phishing attacks below. [1]",,True,,False,False,judge,retrieval_miss,3.4326276779174805,c093,4.08,
+pp-08,paraphrase,True,llm,False,I couldn't find this in the documents.,4.0,,,,False,declined,wrong_decline,0.36931878328323364,c095,2.94,
+pp-10,paraphrase,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,1.892959475517273,c096,3.18,
+pp-13,paraphrase,False,,False,"According to [2] and [5], the most you can spend on a present for a GitLab colleague is $125 USD (including shipping) per gift.",2.0,True,True,True,True,code,,-1.8955384492874146,c097,4.01,
+pp-14,paraphrase,False,,False,"Yes, purchasing from Private Sellers (e.g. either new or used equipment) is allowed. To expense them, attach the screenshot of your transaction with the seller showing the amount agreed upon, payment method, and item details in the description field. If paid via online transfer, attach the receipt for back up. [4] and [5]",4.0,True,True,True,True,judge,,0.7121822237968445,c098,4.79,
+ex-03,exact_term,False,,False,"According to [1], CHIME is a system used for processing expenses claims, and further explanation regarding this process can be found on the IntraBrunel CHIME pages: https://intra.brunel.ac.uk/s/CHIME/Pages/CHIME-Training-Staff-Expenses-.aspx [2].",1.0,True,True,True,True,judge,,3.4329452514648438,c001,5.26,
+ex-04,exact_term,False,,False,"At GitLab, RED data classification refers to the most sensitive data, which includes Customer's Data (see definition in Data Classification Definitions section). This data is restricted and must remain confidential, and exposure to unauthorized parties could cause extreme loss to GitLab and/or its customers, potentially triggering a business extinction event. [1]",1.0,True,True,True,True,judge,,5.799800872802734,c079,4.72,
+ex-06,exact_term,False,,False,"The default mileage rate is set at $.50/mile for the following entities: GitLab IT BV, GitLab Korea, and GitLab Japan. [1]",1.0,True,True,True,True,judge,,4.067070960998535,c083,3.92,
+ex-07,exact_term,False,,False,"Āku Mahi is the University of Waikato's online leave system, where all applications for annual leave and approvals must be made through it, and any changes to annual leave bookings require the approval of the relevant line manager and must also be made through Āku Mahi. [1]",1.0,True,True,True,True,judge,,-0.9685468077659607,c002,5.1,
+ex-08,exact_term,False,,False,"Based on the provided excerpts, I can answer your question as follows:
+
+LevelUp is a learning management software at GitLab that facilitates and centralizes the learning experience for GitLab team members. It is used for development opportunities, such as training and certification programs, to help team members develop and fine-tune their skill sets and further their careers. [5]",,True,,False,False,judge,retrieval_miss,2.3662185668945312,c003,5.36,
+ex-09,exact_term,False,,False,The guidelines used by GitLab's Secure Coding Training are from OWASP (Open Web Application Security Project). [1] and [3],2.0,True,False,True,True,judge,,3.732041835784912,c093,4.07,
+ex-10,exact_term,False,,False,"A ""Late Invoice"" is an invoice submitted more than ninety (90) days from the provisions of Professional Services and/or Products. [2]",2.0,True,True,True,True,code,,2.411644458770752,c096,3.79,
+md-02,multi_doc,False,,True,"I couldn't find this in the documents.
+
+However, I can answer the second part of the question: The University of Salford's whistleblowing policy is issued by the Director of Legal Services, as stated in [4] University of Salford: Whistleblowing Policy | updated 2026-05-15 | current version, section 3.3 I.",,True,,True,False,code,retrieval_miss,2.332875967025757,c036,6.11,
+md-03,multi_doc,False,,False,"According to Brunel University London's policy [1], staff expense claims should be submitted within 3 months from the end of the month in which the expense is incurred. 
+
+GitLab's policy [4] states that invoices must be received and fully approved by Wednesday (EOD) for inclusion in the Thursday payment run. 
+
+Brunel University London's deadline is 3 months, while GitLab's deadline is 1 week.",1.0,True,True,False,False,code,ignored_context,0.35502341389656067,c096,5.87,
+md-04,multi_doc,False,,False,"According to [2], senior managers at Middlesex University are entitled to 35 days of annual leave per annum.
+
+According to [1], a University of Waikato manager must allow a staff member to take at least two weeks of their annual leave entitlement in a continuous period. [1]",1.0,True,True,True,True,code,,4.141946315765381,c112,4.09,
+md-05,multi_doc,False,,False,"According to the excerpts:
+
+* Malvern Town Council requires that if a breach of HR-related personal data occurs, the Council will report it to the Information Commissioner within 72 hours of discovery. (Excerpt [1], 6.6)
+* Havant Borough Council does not have a specific requirement mentioned in the excerpts for reporting a personal data breach. (Excerpt [3] does not mention breach reporting)
+
+Note: The excerpts do not provide information on what Havant Borough Council requires in case of a personal data breach.",2.0,True,False,False,True,code,,2.575303792953491,c037,6.38,
+md-06,multi_doc,False,,True,"According to the Records Retention & Disposal policy (current version, [4]), GitLab keeps records of production changes for 3 years. 
+
+I couldn't find this in the documents.",3.0,True,True,False,True,code,,0.5147666931152344,c079,3.54,
+md-08,multi_doc,False,,False,"According to [2], academic staff at Middlesex University are entitled to 35 days of annual leave per annum.
+
+According to [1], staff at the University of Waikato are expected to take all annual leave within 12 months of the date on which the entitlement fell due.",1.0,True,True,True,True,code,,5.030813217163086,c112,4.2,
+md-10,multi_doc,False,,False,"According to excerpt [1], RED data at GitLab is the most sensitive data and includes Customer's Data, which is defined as electronic data uploaded/created/generated by GitLab customers and processed in the GitLab application with a label of Private, Confidential, or Internal by the customer.
+
+According to excerpt [2], access to Red Data systems must be reviewed annually, as stated in the Access Review Cadence table, which lists Red Data Systems with an Annual review frequency.",2.0,True,True,False,False,judge,ignored_context,3.4651243686676025,c079,8.71,
+lk-22,lookup,False,,False,"Either party may terminate the GitLab Testing Agreement for convenience by providing written notice to the other party (email sufficient) [1], [4], [5].",2.0,True,False,True,True,judge,,7.4920654296875,c019,6.01,
+lk-23,lookup,False,,False,The University of Cambridge's Hybrid Working Policy will be reviewed 12 months after the implementation date and then every 4 years. [3] 11.1. and [5] 11.1.,3.0,True,True,False,True,code,,1.638169765472412,c020,5.95,
+lk-25,lookup,False,,False,"According to [1], Modern Health provides 6 complimentary coaching sessions per year for personal and professional growth.",1.0,True,True,True,True,code,,4.879016876220703,c076,4.49,
+ov-06,outdated_version,False,,False,"According to the current version of the Global Travel and Expense Policy [1], expense claims over 90 days from purchase date will not be reimbursed unless approved by the Manager.",1.0,True,True,True,True,code,,6.015559673309326,c066,4.64,0.0
+ov-07,outdated_version,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,1.3144030570983887,c067,3.73,
+ov-08,outdated_version,False,,False,"According to the current policy [5], meals while traveling on Company business are reimbursable, up to $120 USD (or local equivalent currency) per day.",5.0,True,True,True,True,code,,4.869596481323242,c085,4.35,0.0
+ov-11,outdated_version,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,5.984052658081055,c068,3.36,
+ov-12,outdated_version,False,,False,"According to the current version of the Referral Program and Process, your referral is classified as your referral for 6 months (from the date TA receives the referral) for jobs within the same job family [1]. If they apply to an open position 6 months after being initially referred for a similar role, they will then be classified as an ""applicant"" vs referral [1].",1.0,True,True,True,True,code,,3.543215274810791,c082,4.9,0.0
+ov-13,outdated_version,False,,False,"If you leave GitLab, you will generally be able to exercise your options that are vested (as of the last day of service). You have a three month window to exercise your vested options, or lose them. [1] and [2]",5.0,True,False,True,False,code,hallucination,7.931576728820801,c069,4.74,0.0
+ov-14,outdated_version,False,,False,"According to the current version of the Phishing Program, at a minimum, one phishing simulation campaign will take place each fiscal quarter. [1]",1.0,True,True,True,True,judge,,3.313004493713379,c093,3.71,
+ov-16,outdated_version,False,,False,"According to [2], Team Members should make air reservations as early as possible, in order to take advantage of discounted fares. Travelers will ideally book: International: At least 21 days in advance [1].",2.0,True,True,True,True,code,,3.984501361846924,c070,4.37,0.0
+ov-17,outdated_version,False,,False,"According to the current version of the Global Travel and Expense Policy [1], the daily limit for parking and tolls is $150.",1.0,True,True,True,True,code,,4.244524955749512,c083,2.89,0.0
+ov-21,outdated_version,False,,False,"According to excerpt [1], repeated failed login attempts need to trigger a temporary account lockout after 10 failed attempts. If the particular system will not support lockout after 10 attempts or less, the lockout needs to be configured to the minimum value allowed by the system. [1]",1.0,True,True,True,True,code,,5.078562259674072,c071,4.33,0.0
+ov-22,outdated_version,False,,False,"According to the current version of the policy [2], the maximum lifetime of a GitLab group access token is 1 year.",2.0,True,True,True,True,code,,2.849412441253662,c072,3.55,0.0
+ov-25,outdated_version,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,1.6163851022720337,c074,2.98,
+ov-26,outdated_version,False,,False,"According to [1] General & Entity Specific Benefits & Information > Company Wide Benefits - Available to All Team Members > Travel, Community & Support > Business Travel Emergency Assistance & Accident Policy, coverage for trips is up to 365 days.",2.0,True,False,False,False,code,hallucination,2.3801023960113525,c075,4.32,0.0
+ov-27,outdated_version,False,,False,"According to [1], the maximum baggage protection is up to $2,500 per trip for baggage delay, and up to $2,500 per trip for lost baggage, subject to $1,250 per item/set and max 2 bags.",2.0,True,False,True,True,code,,4.259986877441406,c075,2.79,0.0
+ov-28,outdated_version,False,,False,"According to the current version of the Modern Health > Mental Wellness Support page [1], team members are eligible for 6 complimentary therapy sessions per year with licensed mental health professionals.",1.0,True,True,True,True,code,,4.675429344177246,c076,3.16,0.0
+ov-29,outdated_version,False,,False,"According to excerpt [2], all team members' children are eligible for Modern Health up to age 27. [2]",2.0,True,True,True,True,code,,2.2359137535095215,c076,3.28,0.0
+ov-30,outdated_version,False,,False,"GitLab's US short- and long-term disability insurance replaces up to 66.7% of base salary for qualifying disabilities. [1]
+
+Note: This is from the current version of the policy, which is [1].",1.0,True,True,True,True,code,,6.274190902709961,c077,4.25,0.0
+ov-31,outdated_version,False,,False,"According to [1], GitLab UK team members get dental coverage of £400 per year (80% reimbursement).",1.0,True,True,True,True,code,,6.339484214782715,c086,3.53,0.0
+ov-32,outdated_version,False,,False,"According to [3], Referrals can expect to be reviewed by the Hiring Team within **5 business days** of their submission.",2.0,True,False,True,True,code,,4.346358776092529,c078,3.72,0.0
+ov-33,outdated_version,False,,False,"According to [3], production backup test records must be retained for 1 year.",3.0,True,True,True,True,code,,1.6956584453582764,c079,2.79,0.0
+ov-34,outdated_version,False,,True,"According to excerpt [4] Roles and Responsibilities, the Security Risk Team is responsible for tracking the status of risk treatment activities, and the Security Risk Manager is expected to validate remediation activities. However, it does not specify how long risk treatment plans are kept. 
+
+I couldn't find this in the documents.",,True,,False,False,code,retrieval_miss,3.043839931488037,c080,4.75,0.0
+ov-36,outdated_version,False,,False,"According to [4], if someone has interviewed for a role with GitLab (and has made it to team interviews) as a referral and is not selected, we recommend waiting 6 months to refer them again so they’re able to build deeper experience and skills related to the role.",4.0,True,True,True,True,code,,0.5126065015792847,c082,4.62,0.0
+ov-38,outdated_version,False,,False,"According to the current version of the Global Travel and Expense Policy, if a GitLab team member books more than 5 co-working days in a month, Manager or Finance approval is required. [1]
+
+However, the current version also states that one-off days in a calendar month related to co-working space do not require Manager or Finance approval, as long as the team member is not exceeding the $100.00 limit per day. [1]
+
+Since the team member is booking more than 5 co-working days, which is more than one-off days, Manager or Finance approval is required. [1]",,True,,True,True,judge,,2.662543296813965,c089,6.62,
+ov-40,outdated_version,False,,False,"No, gift card purchases are not permitted for gifts, and all Gift Card requests must be submitted via Zip requesting a Virtual Card. [4]",,True,,True,True,judge,,5.519451141357422,c084,3.6,
+ov-44,outdated_version,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,0.7844794988632202,c087,2.99,
+rp-01,real_pair,False,,False,"The customer is not required to give feedback on testing features, but they are allowed to do so and will irrevocably assign all rights in such feedback to GitLab. [1] 3. FEEDBACK, [2] 3. FEEDBACK, [3] 3. FEEDBACK, [4] 3. FEEDBACK, [5] 3. FEEDBACK",5.0,True,True,True,False,code,ignored_context,6.618165969848633,c118,5.66,
+hi-02,history,False,,False,"According to the 2022 password standard [2], the minimum password length required was 8 characters.",4.0,True,False,True,True,code,,2.6881649494171143,c005,3.34,
+hi-03,history,False,,False,"According to excerpt [3], under the 2022 phishing program, phishing simulations occurred at a minimum, twice per fiscal year.",3.0,True,True,True,True,judge,,1.4358223676681519,c006,3.48,
+hi-04,history,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,5.374045372009277,c007,3.23,
+hi-06,history,False,,False,"According to excerpt [3], under the 2023 expense policy, expense claims over 60 days from purchase date will not be reimbursed unless approved by the Manager. [3]
+
+This was the previous policy.",3.0,True,True,True,True,code,,3.8852760791778564,c009,4.18,
+hi-07,history,False,,False,"According to excerpt [2], the maximum expiry for personal access tokens in the 2023 token management standard was 90 days. [2]",2.0,True,True,True,True,code,,2.825969696044922,c010,3.59,
+hi-08,history,False,,False,"According to excerpt [2], a referral was classified as yours for 12 months (from the date TA receives the referral) for jobs within the same job family.",2.0,True,True,True,True,code,,0.702164888381958,c011,3.61,
+hi-09,history,False,,False,"According to the 2022 version of the People Policies > Workplace Conduct > Personal Appearance [3], a team member could be terminated for job abandonment after 5 consecutive workdays of unreported absence.",3.0,True,True,True,True,judge,,2.9322166442871094,c012,4.1,
+hi-10,history,False,,False,"According to the 2023 Support on-call guide [3], a new alert could go unacknowledged for 10 minutes before the Support Manager on-call was alerted.",,True,,False,False,code,retrieval_miss,1.5768656730651855,c013,3.86,
+hi-11,history,False,,False,"According to excerpt [5], under the 2022 business travel insurance, a trip could last up to 90 days and still be covered. [5]",5.0,True,True,False,True,code,,-1.2487645149230957,c014,3.83,
+hi-12,history,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,-1.133115530014038,c015,2.94,
+na-01,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-1.1063719987869263,c041,3.33,
+na-03,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-8.42290210723877,c043,3.61,
+na-05,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-2.240262508392334,c045,3.2,
+na-06,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-0.6062702536582947,c046,3.3,
+na-07,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-8.009763717651367,c047,3.51,
+na-08,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,3.314967393875122,c048,3.46,
+na-10,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-0.313272088766098,c050,3.32,
+lk-26,lookup,False,,False,TLS 1.3 must be enabled and preferred in all new deployments. [3],3.0,True,True,True,True,code,,0.8665591478347778,c104,3.34,
+lk-27,lookup,False,,False,"According to [2], security logs for production systems must be retained for a minimum of 1 year. [2] Security Logging Requirements | updated 2026-09-16 | current version",2.0,True,True,True,True,code,,3.363054037094116,c022,3.71,
+lk-28,lookup,False,,False,"Security logs for critical systems that are not production must be stored for a duration aligned with our retention policy, which is at least 90 days minimum [2].",2.0,True,True,True,True,code,,3.0437073707580566,c022,2.83,
+lk-29,lookup,False,,False,"According to [1], a third-party penetration test is conducted at least annually. Additionally, [4] states that GitLab executes a 3rd party application penetration test on an annual basis.",1.0,True,True,True,True,judge,,3.467146158218384,c023,3.6,
+lk-30,lookup,False,,False,"According to the Security and Technology Policy Exception Process [1], if the business wants to appeal an approval decision, the appeal will be sent to Legal at legal@gitlab.com. Legal will draft an opinion as to the proposed risks to the company if the exception were to be granted. Legal’s opinion will be forwarded to the CEO and CFO for final disposition.",1.0,True,True,True,True,judge,,3.0763564109802246,c115,5.08,
+lk-31,lookup,False,,False,"When the audit impact and remediation effort scores differ, the higher score is used to ensure adequate attention and resources. [1]",1.0,True,True,True,True,judge,,5.491735935211182,c024,3.33,
+lk-32,lookup,False,,False,"When an emergency ticket comes in to GitLab Support, it triggers a PagerDuty incident. The Support Engineer on call must acknowledge the incident within 5 minutes, or the person on second level support will be alerted. [1]
+
+The Support Engineer should then login to Zendesk, go to the corresponding ticket, and let the customer know that they will handle their case and send them a Zoom meeting link. If the customer is unable to access Zoom, they may need to use phone, Skype, WebEx or Hangouts. [1]",1.0,True,True,True,True,judge,,5.5595574378967285,c025,6.05,
+lk-33,lookup,False,,False,"According to excerpt [1], if an emergency takes longer than an hour to resolve, and/or multiple people are or need to be involved, you should start a Google Doc that is open to the customer and the wider team at GitLab, and keep track of the issues and ideas there.",1.0,True,True,True,True,judge,,-1.1560841798782349,c025,4.36,
+lk-34,lookup,False,,False,"According to excerpt [1], GitLab matches up to 3% of base salary (maximum $2,500 CAD annually) on the Group RRSP for team members in Canada. [1]",4.0,True,False,True,True,code,,3.2196874618530273,c105,4.08,
+lk-35,lookup,False,,False,"According to excerpt [1], GitLab's contribution rate for superannuation is 12% of the team member's total salary, effective July 1, 2025. [1]",1.0,True,True,True,True,code,,5.257204055786133,c026,4.06,
+lk-36,lookup,False,,False,"According to the Sick Leave Policy in [2], team members who are unable to work due to illness are entitled to 70% of their salary for up to 104 weeks. This leave runs concurrently with GitLab's Sick Time Policy. Team members will receive 100% of their salary for the first 25 days of illness. 
+
+[2]",2.0,True,True,True,True,code,,2.535261392593384,c027,5.27,
+lk-37,lookup,False,,False,"According to [1], team members are entitled to at least 20 vacation days per year, but there is no information about pension contribution rates for GitLab BV team members in the Netherlands. However, [1] does mention that team members receive a private pension plan through ASR (formerly Brand New Day) to supplement the standard state pension (AOW), with a defined contribution agreement with a 5% flat rate of pension base, where team members contribute 2% and GitLab contributes 3%.",1.0,True,True,False,True,code,,3.2171545028686523,c028,5.87,
+lk-38,lookup,False,,False,GitLab team members in Japan pay a 30% co-payment for medical care. [1],1.0,True,True,True,True,code,,4.7003302574157715,c029,3.48,
+lk-39,lookup,False,,False,"According to the GitLab Korea Limited Benefits excerpt [1], you have 30 days from your start date to sign up for benefits, and also, you can add dependents within 30 days of qualifying events (birth, marriage) [1].",1.0,True,True,True,True,code,,2.156409502029419,c107,4.38,
+lk-40,lookup,False,,False,GitLab sets base salary ranges targeting compensation at or above the 50th percentile of the software industry. [2],2.0,True,True,True,True,code,,6.088117599487305,c030,3.3,
+lk-41,lookup,False,,False,"According to excerpt [1], Directors and above (excluding those on a sales commission plan) have a bonus target that's a percentage of base salary and paid twice per year (semi-annually) based on company performance.",1.0,True,True,True,True,judge,,3.016859292984009,c030,4.15,
+lk-42,lookup,False,,False,"According to excerpt [1], GitLab procurement applies division alignment for spend over >$25k USD / year. [1]",1.0,True,True,True,True,code,,5.61652135848999,c031,3.83,
+lk-43,lookup,False,,False,"According to excerpt [1] Navan Purchasing Card > 1. POLICY, all card charges require a receipt, with exception of US team members in which receipts are required for anything over $50. Receipts must be uploaded into Navan within 30 days of the transaction date. [1]
+
+So, you have 30 days to upload the receipt.",1.0,True,True,True,True,code,,3.368354320526123,c032,5.17,
+lk-44,lookup,False,,False,"GitLab Accounts Payable does payment runs on Thursdays [1], with the exception of month-end closing week and big holidays [1]. Payments are set up each Thursday and the money is released to vendors through the respective payment systems [5].",1.0,True,True,True,True,judge,,3.856553554534912,c116,4.33,
+lk-45,lookup,False,,False,"According to [5], GitLab's preferred method of payment for suppliers is electronic funds transfer with supplier invoice provided as supporting documentation. In the instances where this option is not available with the supplier, a Virtual Card, which is a temporary credit card, can be used as an alternative payment method. There is no mention of sending paper cheques.",,True,,False,False,judge,retrieval_miss,2.138786792755127,c116,5.06,
+lk-46,lookup,False,,False,GitLab France team members receive a monthly occupational allowance (indemnité de sujétion) of €50 gross corresponding to the constraint of using part of their private home for professional purposes. [1],1.0,True,True,True,True,code,,6.9486799240112305,c033,4.22,
+lk-47,lookup,False,,False,"According to the University of St Andrews' Annual Leave Policy [1], any annual leave carried forward from the previous annual leave year not used by the 31 December will be lost. For further information, refer to 9.2: Carry forward untaken annual leave. [1]",1.0,True,True,True,True,judge,,4.9367852210998535,c034,4.99,
+lk-48,lookup,False,,False,"According to excerpt [1], employees can self-certify for the first 7 calendar days (including weekends) of the period of absence. [1]",1.0,True,True,True,True,code,,5.523255348205566,c112,4.25,
+lk-49,lookup,False,,False,"According to the policy, where reasonably practicable, the investigation should be completed within 20 working days. [3]",3.0,True,True,True,True,code,,1.2978214025497437,c111,4.04,
+lk-50,lookup,False,,False,"According to the IT Acceptable Use Policy [2] and [4], when stepping away from your desk, you should lock your workstation, as stated in 3.1.8 [2] and 7.1.1 [4].",,True,,True,True,judge,,-9.585807800292969,c035,4.29,
+pp-16,paraphrase,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,0.6938173770904541,c100,3.18,
+pp-17,paraphrase,False,,False,"According to excerpt [4], the University will provide two days' notice of any such requests. [4]",3.0,True,False,True,True,judge,,-1.2126199007034302,c101,3.39,
+pp-18,paraphrase,False,,False,"According to the excerpts, it is not recommended to message a teammate at GitLab late in the evening as a matter of habit. The GitLab Ireland Ltd Right to Disconnect Policy [2] states that team members should not feel that they must respond to social communications from colleagues outside of their working hours. Additionally, the GitLab France S.A.S. Right to Disconnect Charter [1] and [4] emphasize the importance of asynchronous communication and not pressuring others to be online outside of their working hours.
+
+[1] [4]",,True,,True,True,judge,,-5.769439220428467,c102,6.43,
+pp-19,paraphrase,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,-1.200616478919983,c103,2.98,
+pp-20,paraphrase,True,llm,False,I couldn't find this in the documents.,5.0,,,,False,declined,wrong_decline,-1.7000175714492798,c104,2.75,
+pp-21,paraphrase,False,,False,"According to [3] GitLab Canada Corp > Time Away & Leave > Paid Time Off & Vacation, there is no information about health insurance costs for Canadian employees. However, [3] does mention that GitLab supplements pay up to 100% of regular salary for up to 25 working days for extended sick leave.",,True,,False,False,judge,retrieval_miss,0.708982527256012,c105,4.7,
+pp-22,paraphrase,True,llm,False,I couldn't find this in the documents.,1.0,,,,False,declined,wrong_decline,2.1519086360931396,c106,2.96,
+pp-23,paraphrase,False,,False,"GitLab covers 100% of the group insurance premiums for team members in Korea, as stated in excerpt [1] GitLab Korea Limited Benefits > We've Got You Covered, under the section ""Group Insurance Plan - Medical & Risk Benefits"".",1.0,True,True,True,True,code,,3.462151050567627,c107,4.49,
+pp-24,paraphrase,False,,False,"According to [4] Referral Program and Process > How to Submit a Referral in Greenhouse, if someone has interviewed for a role with GitLab (and has made it to team interviews) as a referral and is not selected, we recommend waiting 6 months to refer them again so they’re able to build deeper experience and skills related to the role.",,True,,False,False,judge,retrieval_miss,-0.06359892338514328,c108,5.1,
+pp-25,paraphrase,False,,False,"According to excerpt [2] Internal Hiring Process > Team Member Responsibilities, before submitting an application for an internal role, you should meet with your current manager to discuss the internal opportunity you'd like to pursue.",2.0,True,True,True,True,judge,,1.373483419418335,c108,4.14,
+pp-26,paraphrase,False,,False,"No, that is not okay. According to [2], the policy restricts the use of the card for any charges above $5,000 USD annually, as they must be submitted through Zip for procurement processing.",,True,,True,True,code,,-0.9661388993263245,c109,3.74,
+pp-27,paraphrase,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,-1.689435362815857,c110,2.99,
+pp-28,paraphrase,False,,False,"According to the University of Salford's Whistleblowing Policy [1], the identity of the individual making a disclosure (where the identity is known) will be kept confidential, limiting access to those people relevant to the investigation. [1]",,True,,True,True,judge,,-1.5506058931350708,c111,4.7,
+pp-29,paraphrase,False,,False,"According to the policy, your GP should not charge you for a fit note if you're off sick from work for more than 7 days [1][2][3].",1.0,True,True,True,True,code,,-0.7768248319625854,c112,3.28,
+pp-30,paraphrase,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,-0.5725551843643188,c113,2.94,
+pp-31,paraphrase,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,-0.6591962575912476,c113,2.63,
+pp-32,paraphrase,False,,False,"According to excerpt [2], GitLab Belgium team members receive annual electronic vouchers up to €250 for ecological products and services, known as Ecocheques.",2.0,True,True,True,True,code,,-3.648925304412842,c114,3.87,
+pp-33,paraphrase,False,,False,"The sign-off for a GitLab security policy exception must be recorded in the associated exception request issue, specifically in the ""Approvals"" area, where all sections must be filled in. [1]
+
+Additionally, the exception approval must be captured in the associated exception request issue, and the requester must tag the appropriate individuals who are required to provide an approval per the approval matrix. [1]
+
+The exception approval must also be recorded in the issue template, which outlines the exception request approval requirements. [1]
+
+The requester should tag the appropriate individuals who are required to provide an approval per the approval matrix. [1]
+
+The exception approval must be captured in the associated exception request issue. [1]
+
+The requester must submit an Exception Request to the Security Assurance Department, which contains, at a minimum, the elements outlined in the issue template. [1]
+
+The requester should tag the appropriate individuals who are required to provide an approval per the approval matrix. [1]
+
+The exception approval must be captured in the associated exception request issue. [1]
+
+The requester must submit an Exception Request to the Security Assurance Department, which contains, at a minimum, the elements outlined in the issue template. [1]
+
+The requester should tag the appropriate individuals who are required to provide an approval per the approval matrix. [1]
+
+The exception approval must be captured in the associated exception request issue. [1]
+
+The requester must submit an Exception Request to the Security Assurance Department, which contains, at a minimum, the elements outlined in the issue template. [1]
+
+The requester should tag the appropriate individuals who are required to provide an approval per the approval matrix. [1]
+
+The exception approval must be captured in the associated exception request issue. [1]
+
+The requester must submit an Exception Request to the Security Assurance Department, which contains, at a minimum, the elements outlined in the issue template. [1]
+
+The requester should tag the appropriate individuals who are required to provide an approval per the approval matrix. [1]
+
+The exception approval must be captured in the associated exception request issue. [1]
+
+The requester must submit an Exception Request to the Security Assurance Department, which contains, at a minimum, the elements outlined in the issue template. [1]
+
+The requester should tag the appropriate individuals who are required to provide an approval per the approval matrix. [1]
+
+The exception approval must be captured in the associated exception request issue. [1]
+
+The requester must submit an Exception Request to the Security Assurance Department, which contains, at a minimum, the elements outlined in the issue template.",1.0,True,True,True,True,judge,,2.1296627521514893,c115,19.82,
+pp-34,paraphrase,False,,False,"According to [1], ""Any **'Urgent Payment'** requests will be paid in the next available payment run as long as the invoice has been fully approved in ZIP."" [4] also states that ""AP cannot accommodate same day payment requests"" and ""note that **AP cannot process same day requests for payments**."" This means that even though you flagged the invoice as urgent, it will be paid in the next available payment run, which is on Thursday, as stated in [1].",4.0,True,True,True,True,judge,,-1.1794685125350952,c116,6.17,
+pp-35,paraphrase,False,,False,"According to excerpt [1] PTY LTD Benefits > We've Got You Covered: | updated 2026-10-30 | current version, under the section ""Health & Wellbeing"" > ""Medical Coverage"" > ""Extras Coverage Options"", the available hospital extras cover options for GitLab staff in Australia are:
+
+- **Corporate Extras:** Choose from 60%, 70%, 80%, or 90% coverage levels
+- **No waiting periods** for most extras services (GitLab employees benefit)",1.0,True,True,True,True,code,,4.803958415985107,c117,6.35,
+md-11,multi_doc,False,,False,"According to the excerpts, in the UK, GitLab covers 66% of family members' private medical costs [2]. In Ireland, GitLab covers 100% of team members' private medical costs, and family coverage is available at a significant discount with direct billing to Southern Cross [4].",1.0,True,True,False,True,code,,1.0684218406677246,c086,4.87,
+md-12,compound,False,,False,"According to excerpt [3], a GitLab team member must be in their current role for at least 6 months before moving internally, with exceptions for job family specialty changes, business impact, business-driven transfers, and BDRs who have been in their role for 12 months.
+
+According to excerpt [1], an interim management bonus is available if the need for coverage is longer than a 30-day time period, and the interim role is at a higher level than the current role of the team member.",1.0,True,True,True,True,code,,3.5280110836029053,c108,6.07,
+md-13,compound,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,2.0217392444610596,c038,2.78,
+md-14,compound,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,0.2175188958644867,c112,2.95,
+md-15,compound,False,,False,"According to excerpt [2], GitLab conducts formal promotion reviews twice per year, with promotions effective on May 1 (Q2 Cycle) and November 1 (Q4 Cycle). 
+
+For a salaried team member in an interim management role, the bonus is calculated using the formula: `(Annual Base Salary in Local Currency/365) x .10 (10%) x # of Calendar Days in the Interim Role`.",1.0,True,True,False,True,code,,3.5804953575134277,c108,5.36,
+md-16,multi_doc,False,,False,"According to the excerpts, in Belgium, team members receive a monthly healthcare allowance of €70, providing flexibility to choose their own healthcare plan [2]. In New Zealand, team members have comprehensive private health insurance through Southern Cross, with GitLab contributing 100% of team member costs [1].",1.0,True,True,True,True,code,,2.022395133972168,c114,4.67,
+md-17,multi_doc,False,,False,"In Ireland, if you first take out private health insurance at 35 or over, you will pay an additional 2% for each year that you are aged 35 and over [1]. In the UK, the outpatient excess on GitLab's medical plan is £100 per member per plan year [2][3].",1.0,True,True,True,True,code,,1.9018375873565674,c086,3.88,
+md-18,multi_doc,False,,False,"According to the excerpts, for New Zealand team members, immediate pre-existing condition cover is available if enrolled within 90 days of the start date [1]. 
+
+For GitLab's UK medical plan, there is no specific monthly enrolment deadline mentioned in the excerpts. However, it is mentioned that team members must request enrollment to be covered, and enrollment is not automatic [3].",1.0,True,True,True,False,code,ignored_context,2.9872100353240967,c114,5.34,
+md-19,multi_doc,True,llm,False,I couldn't find this in the documents.,3.0,,,,False,declined,wrong_decline,1.0467150211334229,c112,3.43,
+md-20,multi_doc,False,,False,"According to excerpt [1], Queen Mary University of London's hybrid working policy is reviewed every 3 years, with an interim review after 12 months. [1]
+
+According to excerpt [3], North Lanarkshire Council's IT acceptable use policy is reviewed in June 2028. [3]",1.0,True,True,False,True,code,,2.9584574699401855,c039,5.36,
+md-21,compound,True,llm,False,I couldn't find this in the documents.,,,,,False,declined,wrong_decline,-7.383360862731934,c040,3.18,
+md-22,multi_doc,False,,False,"At Lancaster City Council, there is no specific requirement for a sick employee to phone their manager on the first day, as the policy does not mention a specific time frame for notification.
+
+At South Oxfordshire and Vale of White Horse District Councils, if sickness spoils a holiday, the employee should repeat the notification process and provide an update on the condition and potential timeframe for returning to work. [1] 3.1 Notification, Contact and Recording of Absence",,True,,False,False,code,retrieval_miss,-1.5883442163467407,c112,6.48,
+md-23,compound,False,,False,"GitLab team members in Belgium are subject to a 2% automatic wage adjustment to maintain purchasing power under Joint Industrial Committee 227 (JIC 227) [5]. In New Zealand, GitLab contributes 3% of an employee's base salary to their KiwiSaver account [1].",1.0,True,True,True,True,code,,-1.1677987575531006,c114,5.09,
+md-24,multi_doc,False,,False,"According to the excerpts, children are covered on GitLab Ireland's private medical plan up to age 21, as long as they are enrolled in school. [1]
+
+In France, GitLab pays 100% of the premiums for team members, and 66% of the premiums for dependent premiums. [2]",1.0,True,True,False,True,code,,4.195149898529053,c086,4.98,
+md-25,compound,False,,False,"According to Lancaster City Council's Sickness Absence Policy [1], sick-pay entitlement is assessed over a period of 12 months. 
+
+According to St Mary's University's Annual Leave Policy and Procedure [2], in exceptional circumstances, staff members can carry forward up to 5 days of annual leave in addition to the statutory minimum, and in some cases, up to the full entitlement accrued during a period of sustained absence.",,True,,False,False,code,retrieval_miss,1.3354015350341797,c112,5.97,
+na-11,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,1.5535039901733398,c051,3.34,
+na-12,no_answer,False,,True,"According to the University of Waikato's Annual Leave Management Policy [1], annual leave means a holiday, other than a public holiday, to which staff members are entitled by virtue of either legislative requirements or the specified terms and conditions of their employment agreement. [4] defines a family member as a spouse or partner, parent, child, sibling, grandparent, grandchild, or parent of a spouse or partner. However, the University of Waikato's policy does not specify the number of days for the death of a grandparent.
+
+I couldn't find this in the documents.",,,,,False,decline,answered_no_answer,-0.20119702816009521,c052,6.97,
+na-13,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-0.7133080959320068,c053,3.45,
+na-14,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-3.5085620880126953,c054,3.3,
+na-15,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-0.8775216341018677,c055,3.32,
+na-16,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,3.6964144706726074,c056,3.4,
+na-17,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-2.680410861968994,c057,3.24,
+na-18,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,3.695946216583252,c058,3.29,
+na-19,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,3.0974578857421875,c059,2.86,
+na-20,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-0.8644487261772156,c060,3.07,
+na-21,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-0.32538753747940063,c061,3.21,
+na-22,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,1.9331262111663818,c062,3.02,
+na-23,no_answer,False,,False,"According to [2], St Mary's University allows staff to take an additional 1 day's leave, over and above their existing annual leave entitlement, to move house, at the discretion of the line manager.",,,,,False,decline,answered_no_answer,-0.2702316641807556,c063,4.41,
+na-24,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-5.805151462554932,c064,3.29,
+na-25,no_answer,True,llm,False,I couldn't find this in the documents.,,,,,True,decline,,-0.7650606036186218,c065,3.21,
