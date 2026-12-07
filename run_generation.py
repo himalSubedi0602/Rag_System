@@ -5,6 +5,8 @@ Run:
     python run_generation.py configs/gen_llama.yaml --limit 5   quick smoke test on 5 questions (not a result)
     python run_generation.py configs/gen_llama.yaml --regrade   re-grade saved generations without the generator
     python run_generation.py configs/<final>.yaml --final       the ONE pre-registered test-split run
+    python run_generation.py configs/cmp_<model>.yaml --posthoc  post-hoc frontier comparison (not pre-registered;
+                                                                  may read the test split, tunes nothing)
 
 Writes eval/results/<run_name>/:
   generations.jsonl   question, retrieved chunk ids, decline score, raw LLM output   (git-ignored log)
@@ -32,7 +34,7 @@ import yaml
 from run_experiment import load_questions
 from src.config import load_config, resolve_path
 from src.evaluate import BOOTSTRAP_SAMPLES, bootstrap_ci
-from src.generate import call_llm, decline_score, generate, percentile_thresholds
+from src.generate import call_llm, call_ollama, decline_score, generate, percentile_thresholds
 from src.grade import apply_threshold, grade
 from src.index import build_indexes
 from src.retrieve import retrieve, unsupported_settings
@@ -77,7 +79,10 @@ def generate_all(cfg: dict[str, Any], questions: list[dict[str, Any]], llm=call_
             print(f"Dropped {broken} incomplete line(s) from {log_path.name}", flush=True)
         if done:
             print(f"Resuming: {len(done)} answers already in {log_path.name}", flush=True)
-    bundle = build_indexes(cfg)
+    gold = cfg["generation"].get("context", "retrieved") == "gold"
+    # Gold context needs only the chunk texts, not the search indexes
+    chunks_by_id = load_chunk_lookup(cfg) if gold else None
+    bundle = None if gold else build_indexes(cfg)
     n_ctx = cfg["generation"]["context_chunks"]
     log = []
     sink = open(log_path, "a", encoding="utf-8") if log_path is not None else None
@@ -86,8 +91,12 @@ def generate_all(cfg: dict[str, Any], questions: list[dict[str, Any]], llm=call_
             log.append(done[q["id"]])
             continue
         start = time.perf_counter()
-        ids = [cid for cid, _ in retrieve(q["question"], bundle, cfg)][:n_ctx]
-        chunks = [bundle.chunks_by_id[cid] for cid in ids]
+        if gold:      # perfect search: the question's gold chunks (none for no_answer -> declined)
+            ids = list(q["gold_chunk_ids"])[:n_ctx]
+            chunks = [chunks_by_id[cid] for cid in ids]
+        else:
+            ids = [cid for cid, _ in retrieve(q["question"], bundle, cfg)][:n_ctx]
+            chunks = [bundle.chunks_by_id[cid] for cid in ids]
         score = decline_score(q["question"], chunks[0] if chunks else None, cfg)
         result = generate(q["question"], chunks, cfg, llm=llm, score=score)
         log.append({"id": q["id"], "chunk_ids": ids, "decline_score": score, **result,
@@ -103,7 +112,8 @@ def generate_all(cfg: dict[str, Any], questions: list[dict[str, Any]], llm=call_
 
 
 def grade_all(cfg: dict[str, Any], questions: list[dict[str, Any]], log: list[dict[str, Any]],
-              judge_llm=call_llm) -> pd.DataFrame:
+              judge_llm=call_ollama) -> pd.DataFrame:
+    """The judge always runs on Ollama (qwen2.5:7b), so API-generated answers are graded like the rest."""
     bundle_chunks = load_chunk_lookup(cfg)
     by_id = {q["id"]: q for q in questions}
     rows = []
@@ -264,7 +274,7 @@ def md_table(df: pd.DataFrame, index: bool = True) -> str:
 
 
 def write_outputs(out: Path, cfg: dict[str, Any], split: str, df: pd.DataFrame,
-                  questions: list[dict[str, Any]]) -> None:
+                  questions: list[dict[str, Any]], posthoc: bool = False) -> None:
     metrics = metrics_table(df)
     decline, thresholds = decline_table(df, cfg["generation"]["decline_percentiles"])
     agreement = judge_agreement(df)
@@ -280,7 +290,10 @@ def write_outputs(out: Path, cfg: dict[str, Any], split: str, df: pd.DataFrame,
     rank_vs_correct = (df[df["gold_rank"].notna() & ~df["declined"] & GROUPS["overall"](df["question_type"])]
                        .assign(rank_bucket=lambda d: np.where(d["gold_rank"] == 1, "gold at rank 1", "gold at rank 2-5"))
                        .groupby("rank_bucket")["correct"].agg(["mean", "size"]))
+    g = cfg["generation"]
     text = [f"# Generation run: {cfg['run_name']} ({split} split)", "",
+            *([f"**POST-HOC comparison, not pre-registered.** Backend `{g['backend']}`, context `{g['context']}`. "
+               "Nothing is tuned or selected on these results.", ""] if posthoc else []),
             f"Generator `{cfg['generation']['model']}`, judge `{cfg['generation']['judge_model']}`"
             + (" (SELF-GRADED: judge = generator)" if cfg['generation']['model'] == cfg['generation']['judge_model'] else "")
             + f", prompt v{cfg['generation']['prompt_version']}, {cfg['generation']['context_chunks']} chunks.", "",
@@ -303,6 +316,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("config")
     parser.add_argument("--final", action="store_true", help="allow the one-time test-split run")
+    parser.add_argument("--posthoc", action="store_true",
+                        help="post-hoc comparison run: may read the test split, never used for any choice")
     parser.add_argument("--limit", type=int, help="smoke test on the first N questions (written to <run>_smoke)")
     parser.add_argument("--regrade", action="store_true", help="re-grade saved generations.jsonl")
     parser.add_argument("--fresh", action="store_true", help="discard saved generations and start over")
@@ -310,8 +325,12 @@ def main() -> None:
 
     cfg = load_config(args.config)
     split = cfg["eval"]["split"]
-    if split == "test" and not args.final:
-        sys.exit("Refusing to run on the TEST split without --final.")
+    if args.final and args.posthoc:
+        sys.exit("Use --final or --posthoc, not both.")
+    if args.posthoc and not cfg["run_name"].startswith("cmp_"):
+        sys.exit("Post-hoc runs must have a run_name starting with 'cmp_', so their results stay separate.")
+    if split == "test" and not (args.final or args.posthoc):
+        sys.exit("Refusing to run on the TEST split without --final (or --posthoc for the comparison).")
     if problems := unsupported_settings(cfg):
         sys.exit(f"Config uses features not implemented: {', '.join(problems)}")
     questions = load_questions(cfg, split)
@@ -336,7 +355,7 @@ def main() -> None:
     config_path.write_text(config_text, encoding="utf-8")
     print("Grading ...", flush=True)
     df = grade_all(cfg, questions, log)
-    write_outputs(out, cfg, split, df, questions)
+    write_outputs(out, cfg, split, df, questions, posthoc=args.posthoc)
     print(f"Saved to {out.relative_to(resolve_path('.'))}/")
 
 

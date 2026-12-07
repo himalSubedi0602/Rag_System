@@ -1,0 +1,20 @@
+# POST-HOC frontier comparison (not pre-registered): run with --posthoc. Nothing is tuned on its results.
+# The system's own generator (llama3.1:8b) given the gold chunks, for the same ceiling row.
+# Same questions (test split), retrieval, prompt and judge as gen_final; only its context changes (gold chunks).
+run_name: cmp_llama_gold
+device: cpu              # the notebook switches this to auto on Colab
+embedding:
+  model: BAAI/bge-small-en-v1.5
+retrieval:
+  mode: hybrid
+  rrf_k: 60
+  date_aware_rerank: true
+  date_weight: 0.1
+generation:
+  backend: ollama
+  model: llama3.1:8b
+  judge_model: qwen2.5:7b
+  decline_threshold: null
+  context: gold
+eval:
+  split: test

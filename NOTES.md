@@ -1012,3 +1012,21 @@ policy every employee would use) is Finance-only. It is simulated access control
 - No fix for md-02-style misses: the test split is used up, so any change aimed at seen questions would be
   tuning to the evaluation. Splitting multi-part questions into separate searches is future work, to be tested
   on new questions.
+
+## Post-hoc frontier comparison (planned 2026-12-07, written BEFORE any comparison run)
+
+Not pre-registered and used for no choice: the system stays as it is whatever the results.
+
+- **Question:** with the same retrieved excerpts, does a frontier model answer better than `llama3.1:8b`?
+  And how much would perfect search add (gold chunks)?
+- **Runs (test split, 39 questions, `--posthoc`):** `cmp_gemini_rag`, `cmp_gpt_rag` (same top 5 as `gen_final`,
+  same prompt v1); `cmp_llama_gold`, `cmp_gemini_gold`, `cmp_gpt_gold` (the questions' gold chunks; no_answer
+  questions get no chunks and are declined automatically, so that row is not informative there).
+- **Models, free tiers only:** Gemini through Google AI Studio's OpenAI-compatible endpoint, GPT through GitHub
+  Models; exact model names recorded in each run's `config.yaml`. Temperature 0; `max_tokens` 2048 for the APIs
+  (room for models that think first) vs 512 for Ollama; answers are 1-3 sentences either way.
+- **Grading unchanged:** code checks plus the `qwen2.5:7b` judge on Ollama for every run.
+- **Reading:** `src.compare_gen A B --posthoc` gives paired cluster-bootstrap intervals; with 33 `overall`
+  questions, differences under about 0.15 may not be detectable. Reported in the README under its own heading.
+- **Caveat:** the GitLab handbook is public, so the frontier models may have seen current pages in training;
+  that matters little here because they are only asked to answer from the given excerpts.

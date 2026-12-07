@@ -232,3 +232,134 @@ def test_generate_all_resumes_and_drops_a_cut_line(tmp_path, monkeypatch):
     llm2 = FakeLLM()
     assert [e["id"] for e in rg.generate_all(cfg, qs, llm=llm2, log_path=log_path)] == ["q1", "q2", "q3"]
     assert llm2.calls == []                                                           # all resumed
+
+
+# --- post-hoc frontier comparison: OpenAI-style API backend, gold context -------------------------
+
+class FakeResponse:
+    def __init__(self, payload):
+        self.payload = payload
+
+    def read(self):
+        import json
+        return json.dumps(self.payload).encode("utf-8")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def api_cfg(**extra):
+    g = {**CFG["generation"], "backend": "openai_compat", "api_url": "https://api.example/chat/completions",
+         "api_key_env": "TEST_API_KEY", "temperature": 0.0, "max_tokens": 64, "min_interval_s": 0, **extra}
+    return {**CFG, "generation": g}
+
+
+def http_error(code, retry_after=None):
+    import io
+    import urllib.error
+    from email.message import Message
+    headers = Message()
+    if retry_after is not None:
+        headers["Retry-After"] = str(retry_after)
+    return urllib.error.HTTPError("https://api.example", code, "error", headers, io.BytesIO(b"limit"))
+
+
+def test_openai_compat_sends_key_and_returns_text(monkeypatch):
+    import json
+    from src.generate import call_openai_compat
+    monkeypatch.setenv("TEST_API_KEY", "secret")
+    sent = []
+
+    def opener(request, timeout):
+        sent.append(request)
+        return FakeResponse({"choices": [{"message": {"content": "  90 days [1].  "}}]})
+
+    assert call_openai_compat([{"role": "user", "content": "q"}], api_cfg(), "m1", opener=opener) == "90 days [1]."
+    body = json.loads(sent[0].data)
+    assert sent[0].get_header("Authorization") == "Bearer secret"
+    assert body["model"] == "m1" and body["temperature"] == 0.0 and body["max_tokens"] == 64
+
+
+def test_openai_compat_needs_the_key(monkeypatch):
+    import pytest
+    from src.generate import call_openai_compat
+    monkeypatch.delenv("TEST_API_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="TEST_API_KEY"):
+        call_openai_compat([], api_cfg(), "m1", opener=lambda r, timeout: None)
+
+
+def test_openai_compat_retries_rate_limits_then_succeeds(monkeypatch):
+    from src.generate import call_openai_compat
+    monkeypatch.setenv("TEST_API_KEY", "secret")
+    replies = [http_error(429, retry_after=3), http_error(503),
+               FakeResponse({"choices": [{"message": {"content": None}}]})]   # None = blocked reply
+
+    def opener(request, timeout):
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    pauses = []
+    assert call_openai_compat([], api_cfg(), "m1", opener=opener, sleep=pauses.append) == ""
+    assert pauses[0] == 3.0 and pauses[1] > 0 and not replies
+
+
+def test_openai_compat_gives_up_on_other_errors(monkeypatch):
+    import pytest
+    from src.generate import call_openai_compat
+    monkeypatch.setenv("TEST_API_KEY", "secret")
+
+    def opener(request, timeout):
+        raise http_error(401)
+
+    with pytest.raises(RuntimeError, match="401"):
+        call_openai_compat([], api_cfg(), "m1", opener=opener, sleep=lambda s: None)
+
+
+def test_call_llm_routes_by_backend(monkeypatch):
+    import src.generate as gen
+    monkeypatch.setattr(gen, "call_ollama", lambda m, c, model: "ollama")
+    monkeypatch.setattr(gen, "call_openai_compat", lambda m, c, model: "api")
+    assert gen.call_llm([], CFG, "x") == "ollama"
+    assert gen.call_llm([], api_cfg(), "x") == "api"
+
+
+def test_openai_compat_config_needs_url_and_key_name(tmp_path):
+    import pytest
+    from src.config import ConfigError, load_config
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("run_name: cmp_x\ngeneration:\n  backend: openai_compat\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match="api_url"):
+        load_config(bad)
+
+
+def test_judge_always_runs_on_ollama():
+    import inspect
+
+    import run_generation as rg
+    from src.generate import call_ollama
+    assert inspect.signature(rg.grade_all).parameters["judge_llm"].default is call_ollama
+
+
+def test_generate_all_gold_context_skips_retrieval(monkeypatch):
+    from types import SimpleNamespace
+
+    import run_generation as rg
+
+    def no_search(*args, **kwargs):
+        raise AssertionError("gold context must not search")
+
+    monkeypatch.setattr(rg, "build_indexes", no_search)
+    monkeypatch.setattr(rg, "retrieve", no_search)
+    monkeypatch.setattr(rg, "load_chunk_lookup", lambda cfg: {"g1": CHUNKS[0]})
+    monkeypatch.setattr(rg, "decline_score", lambda q, c, cfg: 1.0)
+    cfg = {**CFG, "generation": {**CFG["generation"], "context_chunks": 5, "context": "gold"}}
+    qs = [question(id="q1", gold_chunk_ids=["g1"]), question(id="q2", qtype="no_answer", gold_chunk_ids=[])]
+    llm = FakeLLM()
+    log = rg.generate_all(cfg, qs, llm=llm)
+    assert log[0]["chunk_ids"] == ["g1"] and not log[0]["declined"]
+    assert log[1]["declined"] and log[1]["declined_by"] == "no_chunks" and llm.calls == ["gen-model"]

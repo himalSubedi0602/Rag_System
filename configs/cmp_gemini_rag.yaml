@@ -1,0 +1,24 @@
+# POST-HOC frontier comparison (not pre-registered): run with --posthoc. Nothing is tuned on its results.
+# Gemini (free Google AI Studio key) given the system's top 5 retrieved excerpts.
+# Same questions (test split), retrieval, prompt and judge as gen_final; only the generator changes.
+run_name: cmp_gemini_rag
+device: cpu              # the notebook switches this to auto on Colab
+embedding:
+  model: BAAI/bge-small-en-v1.5
+retrieval:
+  mode: hybrid
+  rrf_k: 60
+  date_aware_rerank: true
+  date_weight: 0.1
+generation:
+  backend: openai_compat
+  model: gemini-2.5-flash
+  judge_model: qwen2.5:7b
+  decline_threshold: null
+  context: retrieved
+  api_url: https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+  api_key_env: GEMINI_API_KEY
+  max_tokens: 2048            # room for models that think before answering; answers stay 1-3 sentences
+  min_interval_s: 7        # free-tier rate limit
+eval:
+  split: test

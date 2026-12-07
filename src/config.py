@@ -18,6 +18,8 @@ ALLOWED_VALUES: dict[tuple[str, str], set[str]] = {
     ("retrieval", "mode"): {"vector", "hybrid"},
     ("retrieval", "version_filter"): {"none", "exclude_superseded", "exclude_legacy"},
     ("eval", "split"): {"tune", "test"},
+    ("generation", "backend"): {"ollama", "openai_compat"},
+    ("generation", "context"): {"retrieved", "gold"},
 }
 
 
@@ -81,6 +83,12 @@ def validate_config(cfg: dict[str, Any]) -> None:
         raise ConfigError("small_to_big needs 0 <= piece_overlap < piece_size < chunking.chunk_size")
     if not 0 < retrieval["final_k"] <= retrieval["top_k_each"]:
         raise ConfigError("retrieval.final_k must be between 1 and retrieval.top_k_each")
+
+    generation = cfg["generation"]
+    if generation["backend"] == "openai_compat" and not (generation["api_url"] and generation["api_key_env"]):
+        raise ConfigError("backend openai_compat needs generation.api_url and generation.api_key_env")
+    if generation["min_interval_s"] < 0:
+        raise ConfigError("generation.min_interval_s must be >= 0")
 
 
 def load_config(path: str | Path, default_path: str | Path = DEFAULT_CONFIG_PATH) -> dict[str, Any]:

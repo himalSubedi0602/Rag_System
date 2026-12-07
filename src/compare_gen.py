@@ -82,6 +82,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("run_a", help="the current choice (e.g. gen_llama)")
     parser.add_argument("run_b", help="the challenger (e.g. gen_qwen or a prompt-v2 run)")
+    parser.add_argument("--posthoc", action="store_true",
+                        help="post-hoc frontier comparison: report the paired differences, decide nothing")
     args = parser.parse_args()
 
     results_dir = resolve_path(load_config("configs/default.yaml")["paths"]["results_dir"])
@@ -91,10 +93,12 @@ def main() -> None:
     shown = table.copy()
     if not shown.empty:
         shown["95% CI of diff"] = [f"[{lo:.3f}, {hi:.3f}]" for lo, hi in zip(shown.pop("ci_lo"), shown.pop("ci_hi"))]
-    decision = verdict(table, args.run_a, args.run_b)
+    decision = ("none: post-hoc comparison, not pre-registered (read the intervals only)" if args.posthoc
+                else verdict(table, args.run_a, args.run_b))
+    label = "Post-hoc comparison" if args.posthoc else "Pre-registered decision"
     text = (f"# {args.run_a} (A) vs {args.run_b} (B), paired on shared questions\n\n"
             f"{to_markdown(shown) if not shown.empty else '(no shared questions)'}\n\n"
-            f"**Pre-registered decision:** {decision}\n")
+            f"**{label}:** {decision}\n")
     out = Path(results_dir) / f"compare_gen_{args.run_a}_vs_{args.run_b}.md"
     out.write_text(text, encoding="utf-8")
     with pd.option_context("display.width", 250, "display.max_columns", 30):

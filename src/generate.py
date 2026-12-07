@@ -12,7 +12,10 @@ Decline (pre-registered, run 10): the system declines if
 from __future__ import annotations
 
 import json
+import os
 import re
+import time
+import urllib.error
 import urllib.request
 from typing import Any, Callable
 
@@ -63,10 +66,19 @@ def build_messages(question: str, chunks: list[dict[str, Any]], prompt_version: 
 # ---------------------------------------------------------------------------
 
 def call_llm(messages: list[dict[str, str]], cfg: dict[str, Any], model: str) -> str:
-    """Send chat messages to the local Ollama server and return the reply text (deterministic settings)."""
+    """The generator call: Ollama, or an OpenAI-style API for the post-hoc frontier comparison."""
+    backend = cfg["generation"]["backend"]
+    if backend == "ollama":
+        return call_ollama(messages, cfg, model)
+    if backend == "openai_compat":
+        return call_openai_compat(messages, cfg, model)
+    raise ValueError(f"unsupported generation.backend: {backend}")
+
+
+def call_ollama(messages: list[dict[str, str]], cfg: dict[str, Any], model: str) -> str:
+    """Send chat messages to the local Ollama server and return the reply text (deterministic settings).
+    Also the judge's call in every run, whatever the generator's backend."""
     g = cfg["generation"]
-    if g["backend"] != "ollama":
-        raise ValueError(f"unsupported generation.backend: {g['backend']}")
     body = {"model": model, "messages": messages, "stream": False,
             "options": {"temperature": g["temperature"], "seed": g["seed"], "num_ctx": g["num_ctx"],
                         "num_predict": g["max_tokens"]}}
@@ -74,6 +86,44 @@ def call_llm(messages: list[dict[str, str]], cfg: dict[str, Any], model: str) ->
                                      headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(request, timeout=600) as response:
         return json.loads(response.read())["message"]["content"].strip()
+
+
+RETRY_STATUS = {429, 500, 502, 503, 504}   # rate limit or a temporary server error: wait and try again
+MAX_TRIES = 6
+_last_api_call = [0.0]                     # time of the previous API call, for min_interval_s
+
+
+def call_openai_compat(messages: list[dict[str, str]], cfg: dict[str, Any], model: str,
+                       opener=urllib.request.urlopen, sleep=time.sleep) -> str:
+    """One chat-completions request to an OpenAI-style API (Gemini's OpenAI endpoint, GitHub Models).
+    The key is read from the environment variable named by generation.api_key_env. Waits min_interval_s
+    between calls and retries rate limits with growing pauses; after MAX_TRIES it raises, and the run
+    resumes from its saved answers when started again (e.g. the next day, after a daily limit)."""
+    g = cfg["generation"]
+    key = os.environ.get(g["api_key_env"], "")
+    if not key:
+        raise RuntimeError(f"Set the {g['api_key_env']} environment variable to your API key.")
+    body = json.dumps({"model": model, "messages": messages, "temperature": g["temperature"],
+                       "max_tokens": g["max_tokens"]}).encode("utf-8")
+    headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
+    for attempt in range(1, MAX_TRIES + 1):
+        wait = g["min_interval_s"] - (time.monotonic() - _last_api_call[0])
+        if wait > 0:
+            sleep(wait)
+        _last_api_call[0] = time.monotonic()
+        try:
+            with opener(urllib.request.Request(g["api_url"], data=body, headers=headers), timeout=300) as response:
+                choice = json.loads(response.read())["choices"][0]
+            return (choice["message"].get("content") or "").strip()   # None when the provider blocks a reply
+        except urllib.error.HTTPError as e:
+            if e.code not in RETRY_STATUS or attempt == MAX_TRIES:
+                detail = e.read().decode("utf-8", "replace")[:300]
+                raise RuntimeError(f"API error {e.code} after {attempt} tries: {detail}") from None
+            retry_after = e.headers.get("Retry-After") if e.headers else None
+            pause = float(retry_after) if retry_after and retry_after.isdigit() else min(5 * 2 ** attempt, 120)
+            print(f"    API {e.code}: waiting {pause:.0f} s (try {attempt}/{MAX_TRIES})", flush=True)
+            sleep(pause)
+    raise AssertionError("unreachable")
 
 
 # ---------------------------------------------------------------------------

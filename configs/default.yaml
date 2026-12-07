@@ -65,6 +65,12 @@ generation:
   prompt_version: 1        # at most 2 versions (pre-registered)
   decline_threshold: null  # cross-encoder score on (question, top-1 chunk); null = the LLM decides alone
   decline_percentiles: [2.5, 5, 10]   # run 10 candidates: percentiles of answerable tune top-1 scores
+  # Post-hoc frontier comparison (not pre-registered). backend openai_compat = any OpenAI-style
+  # chat-completions API (Gemini, GitHub Models). The judge always stays on Ollama.
+  api_url: ""              # chat-completions URL for backend openai_compat
+  api_key_env: ""          # NAME of the environment variable holding the key (the key itself never goes in a config)
+  min_interval_s: 0        # pause between API calls, for free-tier rate limits
+  context: retrieved       # retrieved = the system's top chunks; gold = the questions' gold chunks (perfect search)
 
 eval:
   split: tune              # tune | test (test is used once, at the very end)
