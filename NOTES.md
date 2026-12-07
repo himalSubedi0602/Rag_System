@@ -18,7 +18,7 @@ One entry per phase: what was built, key decisions, results so far.
   making the chunker loop forever later.
 - **No raw data in git:** `data/raw/`, `data/processed/` and the Chroma DB are ignored; `.gitkeep`
   files keep the empty folders. The README will document how to download the corpus.
-- Streamlit is not in `requirements.txt` yet (added in Phase 9), to keep the install smaller.
+- Streamlit was left out of `requirements.txt` to keep the install smaller (added in Phase 9).
 
 **Results so far**
 - `pytest`: 7 passed.
@@ -977,3 +977,38 @@ Both runs on a Colab T4 (`device: auto`); 4.2-4.4 s per answer on average.
   mark a correct "09:00" answer wrong.
 - **Small test numbers:** 3 no_answer and 2 history questions on test, so those rows are anecdotal.
 - **Environment:** Colab T4 with GPU embeddings, not the planned CPU setup (recorded deviation, 2026-11-25).
+
+## Phase 9: Streamlit app (built 2026-11-25; demo run 2026-12-06)
+
+**Built**
+- `app.py` (UI) and `src/qa.py` (UI-free, tested with a fake LLM): the evaluated pipeline from `configs/app.yaml`
+  (hybrid RRF k = 60, date-aware w = 0.1, `llama3.1:8b`, no decline threshold) plus a simulated access role.
+  A role only searches chunks open to it (`access_roles` in `data/sources.yaml`): Employee sees all-employee
+  documents, Legal and Finance also see their department's. Evaluation passes no role.
+- Each question is logged to `logs/queries.jsonl` (git-ignored; chunk ids, not chunk text).
+- `notebooks/app_colab.ipynb`: runs Ollama and the app on a Colab T4 (no heavy runs on the 8 GB Mac) and opens a
+  temporary public link. A Cloudflare quick tunnel was refused with `429` from a Colab IP on the first try, so the
+  notebook falls back to localtunnel; on the second session Cloudflare worked.
+- Under a decline, the app names the departments the selected role can't see (`hidden_roles`), so a decline
+  caused by access control isn't read as a search failure. UI only: answers and metrics are unchanged.
+
+**Demo check (2026-12-06, Colab T4).** Every answer matched the Phase 8 run for the same question:
+- lk-01 (internet while travelling) as Employee: declined, because `hb:finance/expenses` is Finance-only. As
+  Finance: "$50 USD (or local equivalent) per day" [1], the same as gen_llama.
+- ov-06 (expense claim deadline) as Finance: 90 days, citing the current version (the synthetic 2023 copy says 60).
+- hi-06 (2023 expense policy) as Finance: 60 days, from the old version.
+- md-02 (Roehampton + Salford whistleblowing): partial decline, Salford half correct, Roehampton gold chunk not in
+  the top 5; identical to gen_llama (`partial_decline: True`, same 5 chunks).
+- na-01 (dress code) as Employee: declined.
+- First question 169 s (models and BM25 index load, `llama3.1:8b` onto the GPU); later answers a few seconds.
+
+**Limitation:** access roles are by handbook department, so the whole finance section (including the expense
+policy every employee would use) is Finance-only. It is simulated access control and affects the app only.
+
+## Phase 10: write-up (2026-12-07)
+
+- README `Findings` written from the recorded results; no new runs, and the test split is not reused.
+- Phase 8 notebooks now clone `main`: the `phase-8-generation` branch was deleted after the merge.
+- No fix for md-02-style misses: the test split is used up, so any change aimed at seen questions would be
+  tuning to the evaluation. Splitting multi-part questions into separate searches is future work, to be tested
+  on new questions.

@@ -16,7 +16,7 @@ from pathlib import Path
 import streamlit as st
 
 from src.config import load_config, resolve_path
-from src.qa import ROLES, ask, log_query
+from src.qa import ROLES, ask, hidden_roles, log_query
 
 CONFIG = os.environ.get("RAG_CONFIG", "configs/app.yaml")
 LOG_PATH = Path("logs/queries.jsonl")
@@ -50,6 +50,9 @@ def show_answer(record: dict) -> None:
         reason = ("the best match scored below the confidence threshold" if record["declined_by"] == "threshold"
                   else "the model found no answer in the retrieved excerpts")
         st.warning(f"{record['answer']}  \n_Declined: {reason}._")
+        if hidden := hidden_roles(record["role"]):
+            st.caption(f"Not searched for your role: {' and '.join(hidden)} documents. "
+                       "If the question is about them, try that role.")
     else:
         st.markdown(record["answer"])
         if record["invalid_citations"]:

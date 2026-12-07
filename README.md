@@ -14,7 +14,32 @@ date-aware reranking?
 
 ## Findings
 
-_TODO (Phase 10): headline results._
+**Answer to the research question: date-aware reranking, not filtering.** Without version handling, the old
+version of a fact ranked above the current one in 74% of outdated questions (tune). Filtering out superseded
+documents removed stale results completely but also removed every answer to history questions ("what was the
+previous rule?"), whose chunk recall@5 fell from 0.70 to 0.00. A small date-aware rerank (w = 0.1) cut stale
+first results to 22% and kept history questions at 0.70.
+
+- **Retrieval nearly doubled on held-out questions.** On the test split (run once), chunk recall@5 rose from
+  0.36 to 0.70 (+0.33, 95% CI [0.16, 0.50]). On the 14 outdated questions, the baseline found the fact in only
+  6 and ranked the old version first in all 6; the final system found it in all 14 and ranked the old version
+  first in 2.
+- **Only hybrid search and the reranker held up.** Chunk size, heading-based chunks, title prefixes and a better
+  embedding model looked promising or did nothing, and none of the chunking effects replicated on 60 new
+  questions. Adding BM25 keyword search to vector search (+0.135 recall@5) did replicate.
+- **No stale answers from an 8B local model.** `llama3.1:8b` answered 0.67 of test questions correctly (0.69
+  on tune), stated an outdated value 0 times (0 of 18 tune, 0 of 7 test), cited in the required format every
+  time, and declined 91-100% of questions the documents can't answer.
+- **Search, not the model, is the main limit.** In 33 of 45 wrong tune answers (9 of 13 on test), the right
+  chunk wasn't in the top 5; the model then declined or missed it rather than inventing an answer. Example:
+  asked about two universities' whistleblowing rules, it answered the Salford half and said it couldn't find the
+  Roehampton half, whose chunk ranked below the top 5.
+- **One pre-registered guardrail failed.** No decline threshold kept wrong declines at or below 10%: the model
+  alone wrongly declined 17% of answerable questions, mostly because the answer wasn't retrieved. "No threshold"
+  was kept as a recorded deviation, written down before the test run.
+
+The app ([Ask questions in the app](#ask-questions-in-the-app-phase-9)) runs this exact pipeline; a demo run
+gave the same answers as the evaluation for the questions checked ([NOTES.md](NOTES.md), Phase 9).
 
 ## Results
 
@@ -141,6 +166,11 @@ Generation (Phase 8):
 - **Small test numbers:** 3 no_answer and 2 history questions on test.
 - **Environment:** runs on a Colab T4 with GPU embeddings rather than the planned CPU setup (recorded deviation).
 
+App (Phase 9):
+
+- **Access roles are simulated by handbook department,** so the whole finance section, including the expense
+  policy every employee would use, is Finance-only. They affect the app only; evaluation ignores roles.
+
 ## How it works
 
 ```
@@ -250,6 +280,14 @@ Pick a simulated role (Employee, Legal, Finance), ask a policy question, and get
 and the excerpts it came from (with their version status), or a decline. Each question is logged to
 `logs/queries.jsonl` (git-ignored). The app uses the evaluated pipeline from `configs/app.yaml`.
 
+Roles: **Employee** sees documents open to all employees; **Legal** and **Finance** also see their department's
+documents (e.g. the expense policy is Finance-only). Under a decline, the app names the documents the role can't search.
+
+**Without a local GPU:** [notebooks/app_colab.ipynb](notebooks/app_colab.ipynb) runs Ollama and the app on a free
+Colab T4 and prints a temporary public link (Cloudflare, or localtunnel with a password if Cloudflare refuses).
+Upload it to Colab, choose a T4 runtime and run cells 1 → 2 → 3 (about 10 minutes, then the first answer takes
+a few minutes while models load). The link works only while the runtime is connected.
+
 ## Repo layout
 
 ```
@@ -263,7 +301,7 @@ eval/results/<run>/  per-run metrics (CSV) and charts
 run_experiment.py    retrieval runs (Phase 7)
 run_generation.py    generation + grading runs (Phase 8)
 app.py               Streamlit app (Phase 9)
-notebooks/           Colab and Kaggle notebooks for the GPU generation runs
+notebooks/           Colab and Kaggle notebooks for the GPU generation runs (phase8_*) and the app (app_colab)
 tests/               pytest tests
 NOTES.md             build log: decisions and results per phase
 ```

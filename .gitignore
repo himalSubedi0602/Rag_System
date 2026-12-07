@@ -52,3 +52,6 @@ logs/
 # ---------------------------------------------------------------
 # macOS folder metadata
 .DS_Store
+
+# Result zips downloaded from Colab/Kaggle: kept locally as the full record (they include the ignored generations.jsonl)
+eval/results/*.zip

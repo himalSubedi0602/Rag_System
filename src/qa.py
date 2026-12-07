@@ -14,9 +14,15 @@ from pathlib import Path
 from typing import Any
 
 from src.generate import LLM, call_llm, decline_score, generate, parse_citations
-from src.retrieve import retrieve
+from src.retrieve import EVERYONE, retrieve
 
 ROLES = {"Employee": "all_employees", "Legal": "legal", "Finance": "finance"}   # label -> access role
+
+
+def hidden_roles(role: str) -> list[str]:
+    """Labels of the departments whose documents this role can't see (shown under a decline, so a decline
+    caused by access control isn't mistaken for a search failure)."""
+    return [label for label, r in ROLES.items() if r not in (EVERYONE, role)]
 
 
 def source_card(n: int, chunk: dict[str, Any], cited: set[int]) -> dict[str, Any]:

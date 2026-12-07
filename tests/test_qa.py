@@ -63,3 +63,9 @@ def test_log_query_appends_without_chunk_text(monkeypatch, tmp_path):
     lines = [json.loads(line) for line in log.read_text().splitlines()]
     assert len(lines) == 2 and lines[0]["role"] == "finance" and lines[0]["model"] == "fake"
     assert "text" not in lines[0]["sources"][0] and lines[0]["sources"][0]["cited"] is True
+
+
+def test_hidden_roles_names_departments_the_role_cannot_see():
+    assert qa.hidden_roles("all_employees") == ["Legal", "Finance"]
+    assert qa.hidden_roles("finance") == ["Legal"]
+    assert qa.hidden_roles("legal") == ["Finance"]
